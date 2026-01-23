@@ -1,0 +1,2 @@
+<box label="L" xtl="19.73" ytl="337.23" xbr="425.14" ybr="662.16">
+<box label="R" xtl="704.36" ytl="411.89" xbr="1089.83" ybr="720.00">
