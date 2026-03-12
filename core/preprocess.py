@@ -1,27 +1,40 @@
 import numpy as np
 import cv2
-from PIL import Image
 
-def resize_shortest_edge(img, short_edge):
-    w, h = img.size
-    if w < h:
-        return img.resize((short_edge, int(h * short_edge / w)))
-    return img.resize((int(w * short_edge / h), short_edge))
+def preprocess_for_onnx(img_bgr, input_shape):
+    shp = list(input_shape)
 
-def center_crop(img, size):
-    w, h = img.size
-    left = (w - size) // 2
-    top = (h - size) // 2
-    return img.crop((left, top, left + size, top + size))
+    def as_int(x, fb):
+        try:
+            return int(x)
+        except Exception:
+            return fb
 
-def preprocess_ultralytics_default(roi_bgr, imgsz):
-    rgb = cv2.cvtColor(roi_bgr, cv2.COLOR_BGR2RGB)
-    img = Image.fromarray(rgb)
-    img = resize_shortest_edge(img, imgsz)
-    img = center_crop(img, imgsz)
+    if len(shp) != 4:
+        raise ValueError(f"bad input shape: {input_shape}")
 
-    x = img.resize((imgsz, imgsz))
-    x = np.asarray(x).astype("float32") / 255.0
-    x = x.transpose(2, 0, 1)[None, ...]
+    rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
+
+    # NCHW: (1,3,H,W)
+    if shp[1] == 3:
+        h = as_int(shp[2], 224)
+        w = as_int(shp[3], 224)
+        rgb = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_LINEAR)
+        x = (rgb.astype(np.float32) / 255.0).transpose(2, 0, 1)[None, ...]
+        return x
+
+    # NHWC: (1,H,W,3)
+    if shp[-1] == 3:
+        h = as_int(shp[1], 224)
+        w = as_int(shp[2], 224)
+        rgb = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_LINEAR)
+        x = (rgb.astype(np.float32) / 255.0)[None, ...]
+        return x
+
+    # fallback
+    h = as_int(shp[2], 224)
+    w = as_int(shp[3], 224)
+    rgb = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_LINEAR)
+    x = (rgb.astype(np.float32) / 255.0).transpose(2, 0, 1)[None, ...]
     return x
 

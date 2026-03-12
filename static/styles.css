@@ -521,3 +521,71 @@ td.mono{ font-family: var(--mono); color: rgba(232,238,252,.82); }
   .topbar-inner{ flex-wrap:wrap; }
   .actions{ width:100%; justify-content:flex-start; }
 }
+
+.row{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.cfg{
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius2);
+  border:1px solid rgba(31,42,68,.8);
+  background: rgba(15,20,32,.72);
+  box-shadow: var(--shadow2);
+}
+
+.cfg label{
+  font-size:12px;
+  color: var(--muted);
+  display:block;
+  margin-bottom:6px;
+}
+
+.cfg select,
+.cfg input[type="text"]{
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border:1px solid rgba(255,255,255,.10);
+  background: rgba(0,0,0,.25);
+  color: rgba(232,238,252,.92);
+  outline: none;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.cfg select:focus,
+.cfg input[type="text"]:focus{
+  border-color: rgba(77,163,255,.55);
+  box-shadow: 0 0 0 4px rgba(77,163,255,.12);
+}
+
+.bbox-rows{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.bbox-row{
+  display:grid;
+  grid-template-columns: 120px 1fr;
+  gap:10px;
+  align-items:center;
+}
+
+.hint-small{
+  margin-top:8px;
+  font-size:12px;
+  color: var(--muted2);
+}
+
+.machines-note{ margin-top: 8px; }
+
+/* tighter inputs on very small screens */
+@media (max-width: 520px){
+  .bbox-row{ grid-template-columns: 1fr; }
+}
+

@@ -1,3 +1,5 @@
-data/name/
-train/.ipynb_checkpoints/
+data
 train/.venv
+train/yolo11n-cls.pt
+train/runs
+README2.md

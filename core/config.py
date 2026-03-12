@@ -1,34 +1,44 @@
 from pathlib import Path
-import onnxruntime as ort
 
-PROJECT_ROOT = Path(".")
+ROOT = Path(__file__).resolve().parents[1]
+MODELS_DIR = ROOT / "models"
 
-MODEL_L = PROJECT_ROOT / "models/L/L_yolo11n_cls_quantized.onnx"
-MODEL_R = PROJECT_ROOT / "models/R/R_yolo11n_cls_quantized.onnx"
+def pick(*paths: Path) -> Path:
+    for p in paths:
+        if p.exists():
+            return p
+    return paths[-1]
 
-UPLOAD_DIR = PROJECT_ROOT / "_uploads"
-OUTPUT_DIR = PROJECT_ROOT / "_outputs"
-EVENTS_CSV = OUTPUT_DIR / "events.csv"
+STATE_MODEL = pick(
+    MODELS_DIR / "state_yolo11s_cls_quantized.onnx",
+    MODELS_DIR / "state_yolo11s_cls_simplified.onnx",
+    MODELS_DIR / "state_yolo11s_cls.onnx",
+)
 
-UPLOAD_DIR.mkdir(exist_ok=True)
-OUTPUT_DIR.mkdir(exist_ok=True)
+COUNT_MODEL = pick(
+    MODELS_DIR / "count_yolo11n_cls_quantized.onnx",
+    MODELS_DIR / "count_yolo11n_cls_simplified.onnx",
+    MODELS_DIR / "count_yolo11n_cls.onnx",
+)
 
-IMGSZ = 320
-SMOOTH_N = 10
-X1_CONFIRM_FRAMES = 10
-FLASH_S = 1.0
-REALTIME_PLAYBACK = True
+BBOX_TXT = ROOT / "bbox.txt"
+BBOX_LINE_L = 7
+BBOX_LINE_R = 8
 
-ROI_L = (20, 337, 425, 662)
-ROI_R = (704, 412, 1090, 720)
+# smoothing / confirms
+STATE_WIN = 8
+COUNT_WIN = 4
+COUNT_CONFIRM = 5
+COUNT_CONF_THR = 0.55
 
-MIN_VISIBLE_WINDOW_S = 0.8
-MIN_X2_RUN_S = 0.3
-X2_EARLY_MAX_S = 1.0
-REMOVAL_END_HIDE_MAX_S = 1.0
-_AVAILABLE_PROVIDERS = ort.get_available_providers()
+# session + flush
+ENTER_FR = 2
+EXIT_FR = 2
+X1_HOLD = 2
 
-if "CUDAExecutionProvider" in _AVAILABLE_PROVIDERS:
-    PROVIDERS = ["CUDAExecutionProvider", "CPUExecutionProvider"]
-else:
-    PROVIDERS = ["CPUExecutionProvider"]
+# output
+EVENTS_CSV_PATH = ROOT / "events.csv"
+
+# mjpeg pacing
+MJPEG_SLEEP_S = 0.03
+
